@@ -480,8 +480,6 @@ function banner(text){const b=$("#banner");b.textContent=text;b.classList.remove
           <span class="rinfo" data-info="${h.id}" role="button" aria-label="Chi tiết ${h.name}" title="Chi tiết tướng">!</span>
           ${sel?'<span class="rcheck">✓</span>':""}
           ${unlocked?"":'<span class="rlock">\uD83D\uDD12</span>'}
-          <span class="rhp">❤ ${h.maxHp} HP</span>
-          ${unlocked?"":recruitMapOf(h.id)>=0?`<span class="rprice">\uD83C\uDF96️ Map ${recruitMapOf(h.id)+1}</span>`:`<span class="rprice">\uD83E\uDE99 ${UNLOCK_PRICE}</span>`}
           <span class="rname">${h.name}</span>
         </button>`}function showHeroDetail(hid){rosterFocus=hid;const h=heroById(hid),unlocked=isUnlocked(h.id),sk=ensureSkill(h.id),catLabel={normal:"Thường",buff:"Buff",strong:"Mạnh",ult:"ULT"},sig=Object.entries(CARDS).filter(([,c])=>c.owner===h.id).map(([key,c])=>Object.assign({},c,{_key:key})),sel=rosterSel.includes(h.id);showScreen(`<div class="panel" style="max-width:660px;text-align:left">
           <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
