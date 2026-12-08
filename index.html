@@ -91,6 +91,43 @@ body.battle-on .energy-orb{width:46px;height:46px}
 body.battle-on #endturn{width:54px;height:54px;font-size:12px}
 }
 
+/* ===== Battle layout alignment: fixed 3-slot formations, top mini-controls, centered fan ===== */
+#bstrip{position:absolute;top:0;left:0;right:0;z-index:42;display:flex;align-items:flex-start;justify-content:space-between;padding:calc(6px + env(safe-area-inset-top,0px)) 8px 0;pointer-events:none}
+#bstrip[hidden]{display:none}
+#bstrip-left,#bstrip-right{display:flex;align-items:center;gap:8px;pointer-events:auto}
+#bstrip .energy-orb{width:36px;height:36px;border-width:2px;box-shadow:0 0 10px rgba(80,170,255,.4),inset 0 -4px 8px rgba(0,0,0,.35)}
+#bstrip .energy-orb svg{width:15px;height:15px}
+#bstrip .energy-orb .enum{font-size:11px;margin-top:12px}
+#bstrip .energy-orb .elabel{display:none}
+#bstrip #endturn{width:40px;height:40px;font-size:9.5px;letter-spacing:.05em;border-width:2px;box-shadow:0 3px 8px rgba(0,0,0,.5),inset 0 0 0 2px rgba(0,0,0,.3),inset 0 0 0 3.5px rgba(217,164,65,.5)}
+#bstrip #btn-bmenu{position:static;display:flex;width:34px;height:34px;min-height:34px}
+#bmenu{top:54px}
+body.battle-on #leftcol,body.battle-on #rightcol{display:none}
+body.battle-on #bottombar{grid-template-columns:1fr;height:126px}
+#field{background-position:center 70%}
+.side{width:50%;bottom:6%;padding:0;gap:0}
+.side.party,.side.foes{gap:0}
+.side.party{left:0}
+.side.foes{left:50%;right:auto}
+#field .unit{flex:0 0 33.3333%;width:auto;max-width:33.3333%;padding:0 3px}
+#field .unit .fig{height:clamp(78px,19vw,168px)}
+#field .unit.boss .fig{height:clamp(92px,22vw,196px)}
+#field .blockbadge{left:2px}
+#hand .card{overflow:hidden}
+#hand .card .cost{top:2px;left:2px;width:20px;height:20px;font-size:11.5px;border-width:1.5px}
+#hand .card .owner-strip{padding:2px 3px 2px 24px;text-align:left}
+#hand .card .ribbon{right:0}
+#hand .card .meta{justify-content:space-between;gap:2px;font-size:5.5px;letter-spacing:0}
+#hand .card .meta>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hand .card .meta>span:first-child{flex:1 1 auto}
+#hand .card .meta .cat{padding:0 2px;flex:0 1 auto;max-width:46%}
+#hand .card .meta .rarity{flex:0 1 auto;max-width:34%}
+#hand .card .meta .rarity.dup{display:none}
+@media (max-width:820px){
+#hand{height:110px}
+body.battle-on #bottombar{height:auto}
+}
+
 </style>
   </head>
   <body>
@@ -115,6 +152,10 @@ body.battle-on #endturn{width:54px;height:54px;font-size:12px}
         <div class="side party" id="party-side"></div>
         <div class="side foes" id="foes-side"></div>
         <div id="fxlayer"></div>
+        <div id="bstrip" hidden>
+          <div id="bstrip-left"></div>
+          <div id="bstrip-right"></div>
+        </div>
         <button id="btn-bmenu" type="button" aria-label="Menu trận">☰</button>
         <div id="bmenu" hidden>
           <button id="bm-deck" type="button">Xem bộ bài</button>
@@ -237,7 +278,7 @@ body.battle-on #endturn{width:54px;height:54px;font-size:12px}
           <div class="owner-strip" style="background:${stripBg}">${owner?owner.name:"Bài Chung"}</div>
           <h4>${d.name}${c.upg?"+":""}</h4>
           <div class="art" style="background:${artBg}">${d.hanzi}</div>
-          <div class="meta"><span>${TYPE_VI[d.type]}</span><span class="cat" data-c="${d.cat||"normal"}">${CAT_VI[d.cat||"normal"]}</span><span class="rarity" data-r="${d.rarity}">${RARITY_VI[d.rarity]}</span></div>
+          <div class="meta"><span>${TYPE_VI[d.type]}</span><span class="cat" data-c="${d.cat||"normal"}">${CAT_VI[d.cat||"normal"]}</span><span class="rarity${RARITY_VI[d.rarity]===CAT_VI[d.cat||"normal"]?" dup":""}" data-r="${d.rarity}">${RARITY_VI[d.rarity]}</span></div>
           <div class="txt">${d.text(s)}</div>
           ${upgDef?`<div class="upg-line">${upgDef.line}</div>`:""}
           ${d.exhaust?'<div class="kw">TIÊU HAO</div>':""}
@@ -246,7 +287,7 @@ body.battle-on #endturn{width:54px;height:54px;font-size:12px}
             <div class="pinfo"><div class="pname">${h.name} ${typeBadgeHTML(h.type)}</div>
             <div class="php">HP <b>${Math.max(0,hs.hp)}</b>/${effMaxHp(hs.id)}</div></div></div>`}).join("")}function chipsHTML(u){let out="";if(u.str>0)out+=`<span class="chip c-str">${ICO.sword} Sức mạnh +${u.str}</span>`;if(u.vuln>0)out+=`<span class="chip c-vuln">${ICO.down} Dễ tổn thương ${u.vuln}</span>`;if(u.weak>0)out+=`<span class="chip c-weak">${ICO.down} Suy yếu ${u.weak}</span>`;if(u.burn>0)out+=`<span class="chip c-burn">${ICO.flame} Đốt ${u.burn}</span>`;if(u.mark>0)out+=`<span class="chip" style="border-color:#fb923c;color:#fdba74">◎ Ấn Săn ${u.mark}</span>`;return out}function hpBarHTML(u,maxHp){const pct=Math.max(0,Math.round(u.hp/maxHp*100));return`<div class="hpbar">${u.block>0?`<span class="blockbadge">${ICO.shield}${u.block}</span>`:""}
           <div class="fill" style="width:${pct}%"></div>
-          <span class="hptext"${u.block>0?' style="padding-left:19px"':""}>${Math.max(0,u.hp)}/${maxHp}</span></div>`}function renderField(){if(!R){$("#party-side").innerHTML="";$("#foes-side").innerHTML="";return}$("#party-side").innerHTML=R.heroes.map((hs)=>{const h=heroById(hs.id),targetable=B&&B.selected!=null&&B.hand[B.selected]&&B.hand[B.selected].def.target==="ally";return`<div class="unit hero ${hs.hp<=0?"dead":""} ${targetable?"targetable":""}" data-side="hero" data-id="${hs.id}" role="button" aria-label="Đồng minh ${h.name}">
+          <span class="hptext"${u.block>0?' style="padding-left:27px"':""}>${Math.max(0,u.hp)}/${maxHp}</span></div>`}function renderField(){if(!R){$("#party-side").innerHTML="";$("#foes-side").innerHTML="";return}$("#party-side").innerHTML=R.heroes.map((hs)=>{const h=heroById(hs.id),targetable=B&&B.selected!=null&&B.hand[B.selected]&&B.hand[B.selected].def.target==="ally";return`<div class="unit hero ${hs.hp<=0?"dead":""} ${targetable?"targetable":""}" data-side="hero" data-id="${hs.id}" role="button" aria-label="Đồng minh ${h.name}">
             <div class="fig"><div class="sprite" data-akey="h:${hs.id}" style="background-image:url('${ANIMIMG[hs.id]}')" role="img" aria-label="${h.name}"></div></div><div class="shadow"></div>
             
             ${hpBarHTML(hs,effMaxHp(hs.id))}<div class="chips">${chipsHTML(hs)}</div></div>`}).join("");$("#foes-side").innerHTML=B?B.enemies.map((e,i)=>{const targetable=B&&B.selected!=null&&B.hand[B.selected]&&B.hand[B.selected].def.target==="enemy"&&e.hp>0,sheet=e.key==="lubo"?"lubo-foe":e.key;return`<div class="unit ${e.key==="dongtrac"?"boss":""} ${e.hp<=0?"dead":""} ${targetable?"targetable":""}" data-side="enemy" data-idx="${i}" role="button" aria-label="Địch ${e.name}">
@@ -254,7 +295,7 @@ body.battle-on #endturn{width:54px;height:54px;font-size:12px}
             
             ${hpBarHTML(e,e.maxHp)}<div class="chips">${chipsHTML(e)}</div></div>`}).join(""):"";document.querySelectorAll(".unit.targetable").forEach((el)=>{el.addEventListener("click",()=>{if(el.dataset.side==="enemy")onTargetChosen("enemy",Number(el.dataset.idx));else onTargetChosen("ally",el.dataset.id)})})}let FANP={spacing:0,rot:3.4,arc:5,cardW:67};
 function isPhoneUX(){return window.innerWidth<=820}
-function renderHand(){const hand=$("#hand");if(!B){hand.innerHTML="";hand.classList.remove("dense","vdense");return}const n=B.hand.length,W=hand.clientWidth||window.innerWidth||600,narrowScr=isPhoneUX(),baseW=narrowScr?52:67,baseH=narrowScr?75:95;let cardW=baseW,spacing=0;if(n>1){const avail=W-(narrowScr?26:8);spacing=Math.min(cardW*0.78,(avail-cardW)/(n-1));const minStep=narrowScr?14:20;if(spacing<minStep){cardW=Math.max(narrowScr?31:40,avail-minStep*(n-1));spacing=Math.max(8,(avail-cardW)/(n-1))}}const cardH=Math.round(cardW*baseH/baseW),rotBase=narrowScr?2.4:3.4,shrink=Math.max(0.3,Math.min(1,spacing/Math.max(1,cardW))),rot=rotBase*shrink*(narrowScr&&spacing<23?0.5:1),arc=(narrowScr?2:2.5)*Math.max(0.45,shrink);FANP={spacing,rot,arc,cardW};hand.classList.toggle("dense",narrowScr&&spacing<23);hand.classList.toggle("vdense",narrowScr&&cardW<39);hand.innerHTML=B.hand.map((c)=>cardHTML(c)).join("");[...hand.children].forEach((el,i)=>{const c=B.hand[i],off=i-(n-1)/2,isSel=B.selected===i;el.style.width=cardW+"px";el.style.height=cardH+"px";el.style.transform=`translateX(calc(-50% + ${off*spacing}px)) rotate(${off*rot}deg) translateY(${isSel?-16:Math.abs(off)*arc}px) ${isSel?"scale(1.07)":""}`;el.style.zIndex=isSel?60:10+i;if(!cardPlayable(c))el.classList.add(effCost(c)>B.energy?"noenergy":"unplayable");if(isSel)el.classList.add("selected");el.addEventListener("click",()=>onCardClick(i));el.addEventListener("mouseenter",()=>{if(B.selected!==i){el.style.zIndex=55;el.style.transform=`translateX(calc(-50% + ${off*spacing}px)) rotate(${off*rot}deg) translateY(-13px) scale(1.05)`}});el.addEventListener("mouseleave",()=>{renderHand()})})}function renderBattleUI(){document.body.classList.toggle("battle-on",!!B);renderChrome();renderField();renderHand();if(!B)return;$("#energy-num").textContent=`${B.energy}/4`;$("#draw-count").textContent=B.draw.length;$("#discard-count").textContent=B.discard.length;$("#exhaust-count").textContent=B.exhaust.length;$("#turnlabel").textContent=B.over?"":`Lượt ${B.turn}${B.busy?" — Lượt địch":""}`;$("#endturn").disabled=B.busy||B.over;const hint=$("#hint");if(B.selected!=null&&B.hand[B.selected]){const d=B.hand[B.selected].def;hint.textContent=d.target==="enemy"?"Chọn một kẻ địch để đánh":d.target==="ally"?"Chọn một đồng minh":""}else hint.textContent=B.busy||B.over?"":"Nhấn vào lá bài để dùng";renderInspect()}function needsTarget(c){return!!c&&(c.def.target==="enemy"||c.def.target==="ally")}
+function renderHand(){const hand=$("#hand");if(!B){hand.innerHTML="";hand.classList.remove("dense","vdense");return}const n=B.hand.length,W=hand.clientWidth||window.innerWidth||600,narrowScr=isPhoneUX(),baseW=narrowScr?52:67,baseH=narrowScr?75:95;let cardW=baseW,spacing=0;if(n>1){const avail=W-(narrowScr?26:8);spacing=Math.min(cardW*0.78,(avail-cardW)/(n-1));const minStep=narrowScr?14:20;if(spacing<minStep){cardW=Math.max(narrowScr?31:40,avail-minStep*(n-1));spacing=Math.max(8,(avail-cardW)/(n-1))}}const cardH=Math.round(cardW*baseH/baseW),rotBase=narrowScr?2.4:3.4,shrink=Math.max(0.3,Math.min(1,spacing/Math.max(1,cardW))),rot=rotBase*shrink*(narrowScr&&spacing<23?0.5:1),arc=(narrowScr?2:2.5)*Math.max(0.45,shrink);FANP={spacing,rot,arc,cardW};const totalW=cardW+spacing*(n-1),startX=Math.max(0,Math.round((W-totalW)/2));hand.classList.toggle("dense",narrowScr&&spacing<23);hand.classList.toggle("vdense",narrowScr&&cardW<39);hand.innerHTML=B.hand.map((c)=>cardHTML(c)).join("");[...hand.children].forEach((el,i)=>{const c=B.hand[i],off=i-(n-1)/2,isSel=B.selected===i;el.style.width=cardW+"px";el.style.height=cardH+"px";el.style.left=(startX+i*spacing)+"px";el.style.transform=`rotate(${off*rot}deg) translateY(${isSel?-16:Math.abs(off)*arc}px) ${isSel?"scale(1.07)":""}`;el.style.zIndex=isSel?60:10+i;if(!cardPlayable(c))el.classList.add(effCost(c)>B.energy?"noenergy":"unplayable");if(isSel)el.classList.add("selected");el.addEventListener("click",()=>onCardClick(i));el.addEventListener("mouseenter",()=>{if(B.selected!==i){el.style.zIndex=55;el.style.transform=`rotate(${off*rot}deg) translateY(-13px) scale(1.05)`}});el.addEventListener("mouseleave",()=>{renderHand()})})}function placeBattleChrome(){const strip=$("#bstrip");if(!strip)return;const orb=document.querySelector(".energy-orb"),end=$("#endturn"),bm=$("#btn-bmenu");if(B){const L=$("#bstrip-left"),Rm=$("#bstrip-right");if(orb&&orb.parentNode!==L)L.appendChild(orb);if(end&&end.parentNode!==Rm)Rm.appendChild(end);if(bm&&bm.parentNode!==Rm)Rm.appendChild(bm);strip.hidden=false}else{const lc=$("#leftcol"),rc=$("#rightcol"),fld=$("#field");if(orb&&lc&&orb.parentNode!==lc)lc.insertBefore(orb,lc.firstChild);if(end&&rc&&end.parentNode!==rc)rc.insertBefore(end,rc.firstChild);if(bm&&fld&&bm.parentNode!==fld)fld.appendChild(bm);strip.hidden=true}}function renderBattleUI(){placeBattleChrome();document.body.classList.toggle("battle-on",!!B);renderChrome();renderField();renderHand();if(!B)return;$("#energy-num").textContent=`${B.energy}/4`;$("#draw-count").textContent=B.draw.length;$("#discard-count").textContent=B.discard.length;$("#exhaust-count").textContent=B.exhaust.length;$("#turnlabel").textContent=B.over?"":`Lượt ${B.turn}${B.busy?" — Lượt địch":""}`;$("#endturn").disabled=B.busy||B.over;const hint=$("#hint");if(B.selected!=null&&B.hand[B.selected]){const d=B.hand[B.selected].def;hint.textContent=d.target==="enemy"?"Chọn một kẻ địch để đánh":d.target==="ally"?"Chọn một đồng minh":""}else hint.textContent=B.busy||B.over?"":"Nhấn vào lá bài để dùng";renderInspect()}function needsTarget(c){return!!c&&(c.def.target==="enemy"||c.def.target==="ally")}
 function closeInspect(){if(B&&B.selected!=null){B.selected=null;renderBattleUI()}else renderInspect()}
 function playInspected(){if(!B||B.selected==null||B.busy||B.over)return;const i=B.selected,c=B.hand[i];if(!c){B.selected=null;renderBattleUI();return}if(needsTarget(c))return;playCard(i,null)}
 function renderInspect(){const box=document.querySelector("#inspect");if(!box)return;const show=isPhoneUX()&&!!B&&!B.busy&&!B.over&&B.selected!=null&&!!B.hand[B.selected];if(!show){box.hidden=true;return}const i=B.selected,c=B.hand[i],d=c.def,s=effStats(c),tgt=needsTarget(c),field=document.querySelector("#field"),app=document.querySelector("#app"),fr=field.getBoundingClientRect(),ar=app.getBoundingClientRect(),bd=document.querySelector("#inspect-backdrop");bd.style.top=(fr.top-ar.top)+"px";bd.style.height=fr.height+"px";bd.className=tgt?"light":"";document.querySelector("#inspect-card").innerHTML=cardHTML(c,"static");const upgDef=c.upg?UPGRADES[c.upg]:null;document.querySelector("#inspect-desc").innerHTML=`<b style="color:#ffe9b0">${d.name}</b> · ${effCost(c)} năng lượng · ${CAT_VI[d.cat||"normal"]}${d.exhaust?" · TIÊU HAO":""}<br>${d.text(s)}${s.hits&&s.hits>1?`<br>Tổng tối đa: ${s.dmg||0} × ${s.hits} hit.`:''}${s.draw?`<br>Rút thêm ${s.draw} lá.`:''}${s.energy?`<br>Nhận ${s.energy} Năng lượng.`:''}${upgDef?`<br><span style="color:#ffd34d">⭐ ${upgDef.icon} ${upgDef.name}: ${upgDef.line}</span>`:''}`;document.querySelector("#inspect-actions").innerHTML=tgt?`<span class="inspect-hint">🎯 Chọn mục tiêu — chạm vào ${d.target==="enemy"?"kẻ địch":"đồng minh"} trên sân</span><button type="button" class="inspect-cancel">✕ Hủy</button>`:`<button type="button" class="inspect-play">▶ SỬ DỤNG</button><button type="button" class="inspect-cancel">✕ Đóng</button>`;box.hidden=false;box.classList.toggle("targeting",tgt);const wrap=document.querySelector("#inspect-wrap"),bb=document.querySelector("#bottombar").getBoundingClientRect(),tb=document.querySelector("#topbar").getBoundingClientRect();wrap.style.transform="scale(1)";let avail=0,wh=wrap.offsetHeight,sc=1;if(tgt){wrap.style.bottom="auto";wrap.style.top=(fr.top-ar.top+6)+"px";wrap.style.left=d.target==="enemy"?"8px":"auto";wrap.style.right=d.target==="ally"?"8px":"auto";wrap.style.transformOrigin=d.target==="enemy"?"0 0":"100% 0";avail=fr.height-10;sc=wh>avail?Math.max(0.5,avail/Math.max(1,wh)):1;wrap.style.transform=`scale(${sc})`}else{wrap.style.top="auto";wrap.style.right="auto";wrap.style.left="50%";wrap.style.transformOrigin="50% 100%";wrap.style.bottom=(window.innerHeight-bb.top+4)+"px";avail=bb.top-tb.bottom-12;wh=wrap.offsetHeight;sc=wh>avail?Math.max(0.5,avail/Math.max(1,wh)):1;wrap.style.transform=`translateX(-50%) scale(${sc})`}const playBtn=wrap.querySelector(".inspect-play");if(playBtn)playBtn.addEventListener("click",(ev)=>{ev.stopPropagation();playInspected()});const cancelBtn=wrap.querySelector(".inspect-cancel");if(cancelBtn)cancelBtn.addEventListener("click",(ev)=>{ev.stopPropagation();closeInspect()});const cardEl=wrap.querySelector(".card");if(cardEl)cardEl.addEventListener("click",(ev)=>{ev.stopPropagation();if(!tgt)playInspected()})}
