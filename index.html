@@ -564,8 +564,6 @@ function banner(text){const b=$("#banner");b.textContent=text;b.classList.remove
           ${cards.length?`<div class="choice-row">${cards.map((c)=>cardHTML(c,"static")).join("")}</div>`:'<p class="sub">Trống.</p>'}
           <button class="btn ghost" id="btn-close-modal" type="button" style="margin-top:14px">Đóng</button>
         </div>`);[...$("#screen").querySelectorAll(".card.static")].forEach((el,i)=>{el.addEventListener("click",(ev)=>{ev.stopPropagation();ev.preventDefault();if(cards[i])showCardDetailPopup(cards[i])})});$("#btn-close-modal").addEventListener("click",hideScreen)}function showMapSelectScreen(){const keeps=META.campaign.keeps||{};showScreen(`<div class="panel" style="max-width:1060px;text-align:left">
-          <h2 style="text-align:center">\uD83D\uDDFA️ BẢN ĐỒ CHIẾN DỊCH — 9 MAP</h2>
-          <p class="sub" style="text-align:center">Mỗi map có <b>9 ải</b>: 4 Đánh thường · 2 Sự kiện · 1 Chợ · Ải 5 Boss · Ải 9 BOSS LỚN. Map sau mở khi Boss Lớn của map trước gục ngã.<br>6 map đầu: Boss Lớn có <b style="color:#ffd34d">tướng trấn thủ để thu phục</b>. Map 7–9 thắng Boss Lớn nhận <b style="color:#ffd34d">+150 vàng</b>. Ải đã qua (trừ Sự kiện/Chợ) được <b>đánh lại để farm nâng cấp</b>.</p>
           <div class="route-strip"><div class="route-line"></div><div class="route-row">${MAPS.map((m,mi)=>{const un=mapUnlocked(mi),done=!!META.campaign.completed[mi],prog=mapProgress(mi),rec=m.recruit?heroById(m.recruit):null;return`<button type="button" class="mpin ${un?"":"locked"} ${done?"done":""} ${un&&!done?"current":""}" data-map="${mi}" ${un?"":"disabled"}>
               <img class="mbanner" src="${MAPIMG["banner-"+String(mi+1).padStart(2,"0")]}" alt="Phong cảnh ${m.name}" loading="lazy" />
               <span class="mdot">${done?"✓":un?"\uD83D\uDCCD":"\uD83D\uDD12"}</span>
@@ -573,9 +571,6 @@ function banner(text){const b=$("#banner");b.textContent=text;b.classList.remove
               <p>\uD83D\uDCCD <b style="color:#ffd34d">${done?"Đã hoàn thành":un?prog+"/9 ải":"Cần hạ Boss Lớn Map "+mi}</b></p>
               <p>${rec?isUnlocked(m.recruit)?"\uD83C\uDF96️ Đã thu phục: <b>"+rec.name+"</b>":"\uD83C\uDF96️ Thu phục: <b>"+rec.name+"</b>":"\uD83D\uDCB0 Thưởng: +150 vàng"}</p>
             </button>`}).join("")}</div></div>
-          <div class="legacy-box"><b style="color:#ffd34d">\uD83C\uDFDB️ DI SẢN — Lá nâng cấp được giữ vĩnh viễn (mỗi map tối đa 1 lá):</b><br>
-          ${MAPS.map((m,mi)=>{const k=keeps[mi];return`Map ${mi+1}: ${k?"<b style='color:#ffd34d'>"+(CARDS[k.key]?CARDS[k.key].name:k.key)+"</b> — "+(UPGRADES[k.mech]?UPGRADES[k.mech].name:k.mech):"<span style='color:#9db38a'>trống</span>"}`}).join(" &nbsp;·&nbsp; ")}<br>
-          <span style="color:#cdbf9d">Lá Di Sản tự nhận nâng cấp ngay từ đầu mọi lượt đi map về sau. Hoàn thành lại một map cho phép thay Di Sản của map đó.</span></div>
           <div style="font-size:12px;color:#8fa184;margin-top:10px;line-height:1.6">Vàng tích lũy: <b style="color:#ffd34d">\uD83E\uDE99 ${META.gold}</b> · Tướng đã mở: <b style="color:#ffd34d">${META.unlocked.length}/${HEROES.length}</b>. Chọn một map đang mở để lập đội 3 tướng và xuất phát.</div>
         </div>`);document.querySelectorAll(".mpin").forEach((el)=>el.addEventListener("click",()=>{const mi=Number(el.dataset.map);if(!mapUnlocked(mi))return;pendingMapIdx=mi;rosterSel=[];playSfx("click");showRosterScreen()}));renderChrome()}function showMapNodesScreen(){if(!R){showMapSelectScreen();return}const mi=R.mapIdx,prog=mapProgress(mi);R.stageLabel="Map "+(mi+1)+" — "+MAPS[mi].name;const done=!!META.campaign.completed[mi];showScreen(`<div class="panel" style="max-width:980px">
           <h2>MAP ${mi+1} — ${MAPS[mi].name.toUpperCase()}</h2>
