@@ -153,7 +153,7 @@ body.battle-on #bottombar{height:auto}
   #hand.vdense .card.selected .art{height:30px;font-size:16px}
 }
 @media (max-width:480px){
-  .roster-grid{grid-template-columns:repeat(4,1fr);gap:7px}.rcard{border-radius:7px}.rcard img{padding:8px 4px 30px}.rname{font-size:10px;padding:13px 2px 4px;line-height:1.15;letter-spacing:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ricons{top:4px;left:4px;gap:3px}.ricon{width:18px;height:18px;border-radius:5px;font-size:10px}.rinfo{top:4px;right:4px;width:21px;height:21px;min-height:21px;font-size:12px;border-width:1.5px}.rcheck{top:28px;right:4px;width:21px;height:21px;font-size:12px;border-width:1.5px}.rlock{font-size:26px}.rhp{left:4px;bottom:35px;font-size:8.5px;padding:1px 5px}.rprice{right:4px;bottom:35px;font-size:8.5px;padding:1px 5px}
+  .roster-grid{grid-template-columns:repeat(4,1fr);gap:7px}.rcard{border-radius:7px}.rcard img{padding:8px 4px 30px}.rcard .rname{font-size:10px;padding:13px 2px 4px;line-height:1.15;letter-spacing:0;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ricons{top:4px;left:4px;gap:3px}.ricon{width:18px;height:18px;border-radius:5px;font-size:10px}.rinfo{top:4px;right:4px;width:21px;height:21px;min-height:21px;font-size:12px;border-width:1.5px}.rcheck{top:28px;right:4px;width:21px;height:21px;font-size:12px;border-width:1.5px}.rlock{font-size:26px}.rhp{left:4px;bottom:35px;font-size:8.5px;padding:1px 5px}.rprice{right:4px;bottom:35px;font-size:8.5px;padding:1px 5px}
   .rname{font-size:13px}
   .snode{width:46%}
   #hand{height:122px}
@@ -506,13 +506,6 @@ function banner(text){const b=$("#banner");b.textContent=text;b.classList.remove
             <button class="btn" id="btn-detail-back" type="button" style="margin-left:auto">Quay lại chọn tướng</button>
           </div>
         </div>`);document.querySelectorAll(".sig-card").forEach((el)=>el.addEventListener("click",(ev)=>{ev.stopPropagation();ev.preventDefault();showCardDetailPopup(el.dataset.cardKey)}));const ub=$("#btn-unlock");if(ub)ub.addEventListener("click",()=>{unlockFocused();if(isUnlocked(hid))showHeroDetail(hid)});const tb=$("#btn-tree");if(tb)tb.addEventListener("click",()=>showTreeScreen(hid));$("#btn-detail-back").addEventListener("click",showRosterScreen);renderChrome()}function showRosterScreen(){const _pv=document.querySelector(".roster-panel");if(_pv&&_pv.scrollTop>0)window.__rosterScroll=_pv.scrollTop;const list=HEROES.filter((h)=>rosterFilter==="all"||h.type===rosterFilter);showScreen(`<div class="panel roster-panel">
-          <div class="roster-head">
-            <div>
-              <h2>⚔️ CHỌN TƯỚNG RA TRẬN</h2>
-              <div style="font-size:12.5px;color:#cdbf9d;line-height:1.55;max-width:640px">Chọn đúng <b style="color:#ffd34d">3 tướng</b> — bộ bài khởi đầu gồm 4 lá bài tủ của mỗi tướng được chọn (12 lá). Đọc Intent của địch, dùng Khiên / Đốt và nâng cấp bài sau mỗi ải để chinh phục Map ${pendingMapIdx+1} — ${MAPS[pendingMapIdx].name} (9 ải: đánh thường, sự kiện, chợ, boss, boss lớn). HP và bộ bài giữ nguyên suốt map.</div>
-            </div>
-            <div class="roster-gold" title="Vàng tích lũy qua các run">\uD83E\uDE99 ${META.gold} <span style="font-size:11px;color:#cdbf9d;font-weight:600">vàng tích lũy</span></div>
-          </div>
           <div class="roster-filters">
             <button type="button" class="rfilter ${rosterFilter==="all"?"on":""}" data-f="all">Tất cả</button>
             ${TYPE_ORDER.map((id)=>{const t=TYPES[id];return`<button type="button" class="rfilter ${rosterFilter===id?"on":""}" data-f="${id}" style="--tc:${t.color}">${t.icon} ${t.name}</button>`}).join("")}
